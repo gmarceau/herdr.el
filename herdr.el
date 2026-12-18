@@ -1315,13 +1315,25 @@ Entries that already have an Emacs buffer win over bare ones."
 (defvar herdr-foreground-functions nil
   "Functions called with the target of an agent that came to the foreground.")
 
-(defun herdr--record-session-target (target)
-  "Move composite TARGET to the front of the recent list."
+(defun herdr-record-session-target (target)
+  "Make composite TARGET the agent reached for most recently, and return it.
+TARGET is a (SERVER-KEY . TERMINAL-ID) pair, as `herdr--entry-target'
+builds from an entry.  It moves to the front of the recent list that
+`herdr-recent-first' and the pickers order by, and
+`herdr-foreground-functions' run with it when it was not already in
+front.  `herdr-agent-prompt', `herdr-agent-switch' and `herdr-visit'
+record their target themselves; code that reaches an agent another way,
+such as through `herdr-agent-run' or `herdr-agent-paste', calls this so
+the agent comes first the next time one is picked.  A nil TARGET is
+ignored."
   (when (and target (not (equal target (car herdr--recent-session-targets))))
     (setq herdr--recent-session-targets
           (cons target (delete target herdr--recent-session-targets)))
     (run-hook-with-args 'herdr-foreground-functions target))
   target)
+
+(define-obsolete-function-alias 'herdr--record-session-target
+  #'herdr-record-session-target "0.1.0")
 
 (defun herdr-recent-first (entries)
   "Return ENTRIES with the ones reached for most recently leading.
@@ -1349,7 +1361,7 @@ An entry that nothing shows yet is attached first."
              (progn (pop-to-buffer buffer) buffer)
            (herdr-attach-entry entry))))
     (when (and buffer (alist-get 'agent entry))
-      (herdr--record-session-target (herdr--entry-target entry)))
+      (herdr-record-session-target (herdr--entry-target entry)))
     buffer))
 
 ;;;; Commands

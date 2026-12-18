@@ -412,7 +412,7 @@ chosen in that minibuffer stays the most recent one."
   (when (and (eq window (selected-window))
              (or (not (eq (window-old-buffer window) (window-buffer window)))
                  (not (minibufferp (window-buffer (old-selected-window))))))
-    (herdr--record-session-target
+    (herdr-record-session-target
      (herdr-agent-buffer-target (window-buffer window)))))
 
 (defun herdr-agent--watch-foreground (buffer)
@@ -1354,7 +1354,7 @@ with the error instead when herdr cannot be reached or refuses."
                  (herdr-display-buffer buffer)
                (when-let* ((agent (herdr-agent-get request-target)))
                  (herdr-attach-entry (cons (cons 'server_key server-key) agent)))))))
-      (herdr--record-session-target (cons server-key terminal)))))
+      (herdr-record-session-target (cons server-key terminal)))))
 
 (defun herdr-agent-rename-async (target title callback &optional errback)
   "Rename TARGET to TITLE as `herdr-agent-rename' does, without waiting.
@@ -1663,7 +1663,7 @@ where it has one, else in a terminal this Emacs holds."
                           (herdr-agent--prompt-locally
                            (cons server-key terminal) text)))
                  (herdr-api-terminal-send request-target text)))))
-      (herdr--record-session-target (cons server-key terminal)))))
+      (herdr-record-session-target (cons server-key terminal)))))
 
 (defvar herdr-send-context-functions nil
   "Functions returning context text for a selected agent entry.
@@ -2657,7 +2657,7 @@ its agent from, so the one cycled to is the one written to next."
                     (if (> step 0) -1 0)))
            (position (mod (+ index step) (length pool)))
            (entry (nth position pool)))
-      (herdr--record-session-target (herdr--entry-target entry))
+      (herdr-record-session-target (herdr--entry-target entry))
       (message "Agent: %s (%d/%d)"
                (herdr--entry-label entry) (1+ position) (length pool))
       entry)))
@@ -2753,7 +2753,7 @@ anywhere first rather than taking a window of herdr's choosing."
                           (let ((herdr-display-buffer-action herdr-agent--nowhere))
                             (herdr-attach-entry entry))))
               ((buffer-live-p buffer)))
-    (herdr--record-session-target (herdr--entry-target entry))
+    (herdr-record-session-target (herdr--entry-target entry))
     (herdr-agent--focus-buffer buffer)))
 
 (defun herdr-agent--start-in-workspace ()

@@ -449,6 +449,7 @@ recent one.
 | `herdr-sessions` | the entries `herdr-session-functions` report, agents by default |
 | `herdr-read-agent`, `herdr-read-entry` | read an agent or an entry with completion |
 | `herdr-visit` | show an entry, attaching it first |
+| `herdr-record-session-target`, `herdr-recent-first` | mark a `(SERVER-KEY . TERMINAL-ID)` target as the agent reached for most recently, and order entries with the recent ones first |
 | `herdr-attach-entry`, `herdr-attach-terminal` | attach an entry, or a terminal id |
 | `herdr-attach-command` | the `hc attach` command line an attachment runs |
 | `herdr-terminal-buffer` | the live buffer showing a terminal |

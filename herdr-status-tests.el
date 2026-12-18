@@ -445,7 +445,7 @@
                      (magit-insert-heading
                        (herdr-status-agent-row (car agents) widths))))))))
     (herdr-status-tests--with-dashboard
-      (herdr--record-session-target '("/tmp/hc.sock" . "t1"))
+      (herdr-record-session-target '("/tmp/hc.sock" . "t1"))
       (herdr-status-refresh)
       (goto-char (point-min))
       (should (looking-at "\nExtra 3"))
@@ -1414,14 +1414,14 @@
                             (cl-find terminal (herdr-status-cached-agents)
                                      :key (lambda (entry) (alist-get 'terminal_id entry))
                                      :test #'equal))))))
-              (herdr--record-session-target (funcall target "api-review"))
+              (herdr-record-session-target (funcall target "api-review"))
               (should (eq (funcall label "api-review") 'herdr-status-label))
               (set-window-buffer (selected-window) (cdr (assoc "t1" buffers)))
               (set-window-buffer (split-window) (cdr (assoc "t2" buffers)))
               (herdr-status--recolour-labels)
               (should (eq (funcall label "api-review") 'herdr-status-label-foreground))
               (should (eq (funcall label "docs") 'herdr-status-label))
-              (herdr--record-session-target (funcall target "docs"))
+              (herdr-record-session-target (funcall target "docs"))
               (should (eq (funcall label "docs") 'herdr-status-label-foreground))
               (should (eq (funcall label "api-review") 'herdr-status-label))
               (funcall label "docs")
@@ -1499,8 +1499,8 @@
 
 (ert-deftest herdr-status-switch-reads-the-section-point-is-in ()
   (herdr-status-tests--with-dashboard
-    (herdr--record-session-target '("/tmp/hc.sock" . "t1"))
-    (herdr--record-session-target '("/tmp/hc.sock" . "t3"))
+    (herdr-record-session-target '("/tmp/hc.sock" . "t1"))
+    (herdr-record-session-target '("/tmp/hc.sock" . "t3"))
     (herdr-status-refresh)
     (goto-char (point-min))
     (should (re-search-forward "^Recent 2" nil t))
