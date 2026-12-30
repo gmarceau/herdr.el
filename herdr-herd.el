@@ -506,7 +506,7 @@ agents are offered for completion where there is not."
         (format "herds  ·  %d" (length herds))
       "herds  ·  none yet")))
 
-;;;###autoload
+;;;###autoload (autoload 'herdr-herd-dispatch "herdr-herd" nil t)
 (transient-define-prefix herdr-herd-dispatch ()
   "Manage the herds agents belong to."
   [:description herdr-herd--dispatch-description

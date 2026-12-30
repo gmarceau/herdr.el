@@ -99,7 +99,7 @@
   (interactive (list (herdr-transient--target)))
   (message "%s" (herdr-transient--format-status (herdr-agent-status target))))
 
-;;;###autoload
+;;;###autoload (autoload 'herdr-transient "herdr-transient" nil t)
 (transient-define-prefix herdr-transient ()
   "Manage Herdr workflows.
 An action the dashboard also offers is on the key the dashboard binds it

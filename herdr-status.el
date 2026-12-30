@@ -3447,7 +3447,7 @@ the ones before it leave tied."
   "Return the label of the detail toggle, carrying its state."
   (format "details (%s)" (if herdr-status-show-details "on" "off")))
 
-;;;###autoload
+;;;###autoload (autoload 'herdr-status-dispatch "herdr-status" nil t)
 (transient-define-prefix herdr-status-dispatch ()
   "Show the herdr dashboard's own keys.
 Every suffix here is bound directly in `herdr-status-mode-map' as well."

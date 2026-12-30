@@ -1522,5 +1522,62 @@ unreachable herdr does."
                                     '((address . "t1") (argv "claude"))))
                  "claude")))
 
+(defconst herdr-tests--root
+  (file-name-directory (or load-file-name buffer-file-name))
+  "Directory holding the package files under test.")
+
+(ert-deftest herdr-autoloads-load-in-a-clean-emacs-before-transient ()
+  ;; A plain autoload cookie on a `transient-define-prefix' makes the
+  ;; generator copy the whole form into the autoloads file, where it runs
+  ;; before transient is loaded and stops every autoload after it.
+  (let* ((root herdr-tests--root)
+         (package-directory (file-name-as-directory
+                             (make-temp-file "herdr-autoloads-package" t)))
+         (buffer (generate-new-buffer " *herdr-autoloads*"))
+         (commands '(herdr-herd-dispatch herdr-status-dispatch
+                     herdr-transient herdr-status))
+         (dependency-load-path
+          (cons package-directory
+                (cl-remove-if-not
+                 (lambda (directory)
+                   (and (stringp directory)
+                        (not (equal (file-name-as-directory directory)
+                                    (file-name-as-directory root)))))
+                 load-path)))
+         status output)
+    (unwind-protect
+        (progn
+          (dolist (file (directory-files root t "\\`herdr[^/]*\\.el\\'"))
+            (unless (string-suffix-p "-tests.el" file)
+              (copy-file file package-directory)))
+          (setq status
+                (call-process
+                 (concat invocation-directory invocation-name) nil buffer nil
+                 "-Q" "--batch" "--eval"
+                 (format
+                  (concat
+                   "(progn (require 'package) "
+                   "(setq load-path '%S) "
+                   "(package-generate-autoloads \"herdr\" %S) "
+                   "(let ((file (expand-file-name \"herdr-autoloads.el\" %S))) "
+                   "(with-temp-buffer "
+                   "(insert-file-contents file) "
+                   "(when (search-forward \"(transient-define-prefix\" nil t) "
+                   "(error \"Autoloads copy a transient-define-prefix form\"))) "
+                   "(load file nil t) "
+                   "(dolist (command '%S) "
+                   "(unless (and (autoloadp (symbol-function command)) "
+                   "(commandp command)) "
+                   "(error \"%%S is not an autoloaded command\" command)))))")
+                  dependency-load-path package-directory package-directory
+                  commands))))
+      (setq output (with-current-buffer buffer (buffer-string)))
+      (when (buffer-live-p buffer)
+        (kill-buffer buffer))
+      (when (file-directory-p package-directory)
+        (delete-directory package-directory t)))
+    (unless (zerop status)
+      (ert-fail (format "Generated autoloads do not load cleanly: %s" output)))))
+
 (provide 'herdr-tests)
 ;;; herdr-tests.el ends here
